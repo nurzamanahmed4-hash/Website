@@ -1,0 +1,6 @@
+{
+  "name": "nurzamanahmedNM",
+  "description": "nurzamanahmedNM is a premier AI technology, prompt library, media gallery, APK center, and digital resource platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

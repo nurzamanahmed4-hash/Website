@@ -1,0 +1,308 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Public user profile information without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "email": { "type": "string", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["user", "super_admin"], "maxLength": 32 },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "blocked", "createdAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized Super Admin role record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["super_admin"], "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "ContentItem": {
+      "title": "ContentItem",
+      "description": "Published or draft digital resource item (AI Prompt, Photo, Video, Article, APK, PDF, Document, Tool, Resource, Tutorial, Wallpaper, Template).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "prompt",
+            "photo",
+            "video",
+            "article",
+            "apk",
+            "pdf",
+            "document",
+            "tool",
+            "resource",
+            "tutorial",
+            "wallpaper",
+            "template"
+          ],
+          "maxLength": 40
+        },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tags": { "type": "array", "description": "Up to 10 string tags" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "promptText": { "type": "string", "maxLength": 5000 },
+        "articleBody": { "type": "string", "maxLength": 50000 },
+        "mediaUrl": { "type": "string", "maxLength": 2000 },
+        "thumbnailUrl": { "type": "string", "maxLength": 2000 },
+        "downloadUrl": { "type": "string", "maxLength": 2000 },
+        "externalUrl": { "type": "string", "maxLength": 2000 },
+        "fileSize": { "type": "string", "maxLength": 50 },
+        "mimeType": { "type": "string", "maxLength": 100 },
+        "version": { "type": "string", "maxLength": 40 },
+        "androidCompat": { "type": "string", "maxLength": 80 },
+        "whatsNew": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["published", "draft"], "maxLength": 20 },
+        "featured": { "type": "boolean" },
+        "trending": { "type": "boolean" },
+        "viewsCount": { "type": "number" },
+        "downloadsCount": { "type": "number" },
+        "authorId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "slug",
+        "type",
+        "category",
+        "tags",
+        "description",
+        "status",
+        "featured",
+        "trending",
+        "viewsCount",
+        "downloadsCount",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Content category created by Super Admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "contentType": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["published", "draft"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "contentType", "status", "createdAt"]
+    },
+    "Tag": {
+      "title": "Tag",
+      "description": "Metadata tag managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["published", "draft"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "status", "createdAt"]
+    },
+    "UploadRecord": {
+      "title": "UploadRecord",
+      "description": "File upload metadata record managed by Super Admin.",
+      "type": "object",
+      "properties": {
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sizeBytes": { "type": "number" },
+        "storageUrl": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "uploaderId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fileName", "mimeType", "sizeBytes", "storageUrl", "uploaderId", "createdAt"]
+    },
+    "DownloadRecord": {
+      "title": "DownloadRecord",
+      "description": "Recorded file download event for real analytics.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentTitle": { "type": "string", "maxLength": 200 },
+        "contentType": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "contentTitle", "contentType", "userId", "createdAt"]
+    },
+    "ViewRecord": {
+      "title": "ViewRecord",
+      "description": "Recorded content view event for analytics.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentTitle": { "type": "string", "maxLength": 200 },
+        "contentType": { "type": "string", "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "contentTitle", "contentType", "userId", "createdAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved bookmark/favorite by a registered user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128 },
+        "contentId": { "type": "string", "maxLength": 128 },
+        "contentTitle": { "type": "string", "maxLength": 200 },
+        "contentType": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "contentId", "contentTitle", "contentType", "createdAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Public comment posted by a verified signed-in user.",
+      "type": "object",
+      "properties": {
+        "contentId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["published", "draft"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["contentId", "userId", "authorName", "body", "status", "createdAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Global platform configuration controlled by Super Admin.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 500 },
+        "logoText": { "type": "string", "maxLength": 60 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "primaryColor": { "type": "string", "maxLength": 30 },
+        "defaultTheme": { "type": "string", "enum": ["dark", "light"], "maxLength": 10 },
+        "maxUploadSizeMb": { "type": "number" },
+        "enablePublicComments": { "type": "boolean" },
+        "enableUserBookmarks": { "type": "boolean" },
+        "enableNewsletter": { "type": "boolean" },
+        "footerCopyright": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "siteName",
+        "tagline",
+        "description",
+        "contactEmail",
+        "defaultTheme",
+        "maxUploadSizeMb",
+        "enablePublicComments",
+        "enableUserBookmarks",
+        "enableNewsletter",
+        "footerCopyright",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Contact inquiry or copyright removal request submitted by a verified user.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": { "type": "string", "enum": ["general", "support", "copyright", "report"], "maxLength": 30 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "targetContentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "resolved"], "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "name", "email", "subject", "category", "message", "status", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Audit log of Super Admin actions.",
+      "type": "object",
+      "properties": {
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 254 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorId", "actorEmail", "action", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User accounts and roles. Strictly isolated to owner or Super Admin."
+    },
+    "/admin_roles/{adminId}": {
+      "schema": "AdminRole",
+      "description": "Super Admin role definitions."
+    },
+    "/content/{contentId}": {
+      "schema": "ContentItem",
+      "description": "All digital resources, prompts, photos, videos, articles, APKs, PDFs, tools."
+    },
+    "/categories/{categoryId}": {
+      "schema": "Category",
+      "description": "Categories across all content types."
+    },
+    "/tags/{tagId}": {
+      "schema": "Tag",
+      "description": "Metadata tags for content items."
+    },
+    "/uploads/{uploadId}": {
+      "schema": "UploadRecord",
+      "description": "Uploaded file registry."
+    },
+    "/downloads/{downloadId}": {
+      "schema": "DownloadRecord",
+      "description": "Download event tracking."
+    },
+    "/views/{viewId}": {
+      "schema": "ViewRecord",
+      "description": "View event tracking."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": "Bookmark",
+      "description": "User saved bookmarks."
+    },
+    "/comments/{commentId}": {
+      "schema": "Comment",
+      "description": "User comments on published content."
+    },
+    "/website_settings/{settingId}": {
+      "schema": "WebsiteSettings",
+      "description": "Global platform settings document."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": "ContactMessage",
+      "description": "Contact messages, content reports, and copyright removal requests."
+    },
+    "/activity_logs/{logId}": {
+      "schema": "ActivityLog",
+      "description": "Super Admin audit trail."
+    }
+  }
+}
